@@ -24,12 +24,13 @@ class ViewController: UIViewController, AddTodoDelegate, UICollectionViewDataSou
         // 배경을 투명하게 해서 내가 설정한 이미지 보이게
         collectionView.backgroundColor = .clear
         
-        if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-            layout.minimumInteritemSpacing = 10  // 각 카드 사이의 가로 간격
-            layout.minimumLineSpacing = 10       // 각 카드 사이의 세로 간격
-            layout.sectionInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        // 컬렉션 뷰 레이아웃 설정
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 10 // 카드 사이의 가로 간격
+        layout.minimumLineSpacing = 10      // 카드 사이의 세로 간격
+        layout.sectionInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        collectionView.collectionViewLayout = layout
         }
-    }
 
     @IBAction func addWriteButton(_ sender: Any) {
         // 1. 스토리보드에서 'addWriteViewController'화면 찾기
@@ -56,12 +57,17 @@ class ViewController: UIViewController, AddTodoDelegate, UICollectionViewDataSou
         cell.backgroundColor = .red
         cell.layer.cornerRadius = 20
         
-        // 카드에 다짐 내용 보여주기
-        let label = UILabel(frame: cell.bounds.insetBy(dx: 10, dy: 10))
+        // 셀에 라벨이 이미 존재하면 업데이트, 없으면 추가
+        var label: UILabel
+        if let existingLabel = cell.contentView.subviews.first(where: { $0 is UILabel }) as? UILabel {
+            label = existingLabel
+        } else {
+            label = UILabel(frame: cell.bounds.insetBy(dx: 10, dy: 10))
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            cell.contentView.addSubview(label)
+        }
         label.text = dailyTasks[indexPath.item]
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        cell.contentView.addSubview(label)
         
         return cell
     }
